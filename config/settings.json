@@ -1,0 +1,14 @@
+﻿{
+  "application": "NOVA Recon X",
+  "environment": "development",
+  "database": "database/nova.db",
+  "logging": {
+    "level": "INFO",
+    "file": "nova.log"
+  },
+  "assessment": {
+    "default_timeout_seconds": 10,
+    "max_concurrency": 10,
+    "require_authorized_scope": true
+  }
+}

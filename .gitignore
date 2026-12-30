@@ -1,0 +1,64 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Databases / user data
+*.db
+*.sqlite
+*.sqlite3
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+
+# Caches / tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+*.egg-info/
+build/
+dist/
+
+# Logs
+*.log
+nova.log
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Backups / generated artifacts
+.m05_backups/
+*.bak
+*.bak_*
+*.backup
+*.stage*-backup
+completion-runs/
+reports/generated/
+reports/*.json
+*.ps1.bak
+
+# Flutter / application build
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+application/nova_flutter/.dart_tool/
+application/nova_flutter/build/
+
+# Misc generated
+*.tmp
+*.tmp.*
+NOVA-BACKEND-COMPLETION.ps1
