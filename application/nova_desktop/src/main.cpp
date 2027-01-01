@@ -137,7 +137,7 @@ static void style() {
     s.PopupRounding = 8; s.ScrollbarRounding = 5; s.GrabRounding = 6;
     s.WindowPadding = ImVec2(0, 0); s.FramePadding = ImVec2(12, 8);
     s.ItemSpacing = ImVec2(10, 10); s.WindowBorderSize = 0;
-    s.FrameBorderSize = 0; s.ChildBorderSize = 1; s.ScrollbarSize = 4;
+    s.FrameBorderSize = 1; s.ChildBorderSize = 1; s.ScrollbarSize = 4;
     auto* c = s.Colors;
     c[ImGuiCol_WindowBg] = palette::bg;
     c[ImGuiCol_ChildBg] = palette::panel;
@@ -145,7 +145,7 @@ static void style() {
     c[ImGuiCol_Border] = ImVec4(.19f,.18f,.23f,.62f);
     c[ImGuiCol_FrameBg] = palette::control;
     c[ImGuiCol_FrameBgHovered] = ImVec4(.17f,.16f,.21f,1);
-    c[ImGuiCol_FrameBgActive] = ImVec4(.20f,.18f,.27f,1);
+    c[ImGuiCol_FrameBgActive] = ImVec4(.20f,.18f,.27f,1);\n    c[ImGuiCol_Border] = ImVec4(.30f,.26f,.38f,.55f);
     c[ImGuiCol_Button] = ImVec4(palette::accent.x,palette::accent.y,palette::accent.z,.16f);
     c[ImGuiCol_ButtonHovered] = ImVec4(palette::accent.x,palette::accent.y,palette::accent.z,.28f);
     c[ImGuiCol_ButtonActive] = ImVec4(palette::accent.x,palette::accent.y,palette::accent.z,.40f);
@@ -176,9 +176,20 @@ static void drawIcon(ImDrawList* dl, ImVec2 c, int index, ImU32 col) {
     else { dl->AddCircle(c,r,col,24,1.7f); dl->AddCircle(c,2.5f,col,12,1.5f); for(int i=0;i<8;i++){float a=i*0.785398f;dl->AddLine(ImVec2(c.x+cosf(a)*9,c.y+sinf(a)*9),ImVec2(c.x+cosf(a)*12,c.y+sinf(a)*12),col,1.4f);} }
 }
 static void cardStart(const char* id, ImVec2 size, ImVec4 color=palette::panel) {
-    ImGui::PushStyleColor(ImGuiCol_ChildBg,color);
-    ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding,10);
+    const ImVec2 pos = ImGui::GetCursorScreenPos();
+    const ImVec2 actual = ImVec2(size.x < 0 ? ImGui::GetContentRegionAvail().x : size.x,
+                                 size.y < 0 ? ImGui::GetContentRegionAvail().y : size.y);
+    ImDrawList* parent = ImGui::GetWindowDrawList();
+    parent->AddRectFilled(ImVec2(pos.x-1,pos.y+3),ImVec2(pos.x+actual.x+1,pos.y+actual.y+5),IM_COL32(0,0,0,54),12.f);
+    parent->AddRectFilled(ImVec2(pos.x-1,pos.y-1),ImVec2(pos.x+actual.x+1,pos.y+actual.y+1),IM_COL32(150,111,220,12),12.f);
+    ImGui::PushStyleColor(ImGuiCol_ChildBg,ImVec4(color.x,color.y,color.z,.94f));
+    ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding,12);
     ImGui::BeginChild(id,size,true,ImGuiWindowFlags_NoScrollbar);
+    ImDrawList* panel = ImGui::GetWindowDrawList();
+    const ImVec2 p = ImGui::GetWindowPos();
+    const ImVec2 s = ImGui::GetWindowSize();
+    panel->AddRect(p,ImVec2(p.x+s.x,p.y+s.y),IM_COL32(160,130,210,42),12.f,0,1.f);
+    panel->AddLine(ImVec2(p.x+14,p.y+1),ImVec2(p.x+s.x-14,p.y+1),IM_COL32(190,160,240,28),1.f);
 }
 static void cardEnd() { ImGui::EndChild(); ImGui::PopStyleVar(); ImGui::PopStyleColor(); }
 static void sectionLabel(const char* value) {
