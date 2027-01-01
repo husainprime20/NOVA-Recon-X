@@ -26,12 +26,12 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
-private val Ink = Color(0xFF090C0F)
-private val Panel = Color(0xFF12181D)
-private val Raised = Color(0xFF1A2229)
-private val Silver = Color(0xFFD7DEE3)
-private val Muted = Color(0xFF87949E)
-private val Mint = Color(0xFF75CBA5)
+private val Ink = Color(0xFF141417)
+private val Panel = Color(0xFF18181C)
+private val Raised = Color(0xFF212127)
+private val Silver = Color(0xFFEBEAF0)
+private val Muted = Color(0xFF636376)
+private val Mint = Color(0xFF59C786)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -82,7 +82,7 @@ class MainActivity : ComponentActivity() {
                                 Text("Overview", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                                 Spacer(Modifier.height(6.dp)); Text("Security intelligence at a glance.", color = Muted)
                                 Spacer(Modifier.height(18.dp))
-                                Surface(color = Panel, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+                                Surface(color = Panel, shape = RoundedCornerShape(6.dp), modifier = Modifier.fillMaxWidth()) {
                                     Column(Modifier.padding(18.dp)) {
                                         Text("BACKEND STATUS", color = Muted, style = MaterialTheme.typography.labelSmall)
                                         Spacer(Modifier.height(10.dp))
@@ -125,7 +125,7 @@ class MainActivity : ComponentActivity() {
                                 Spacer(Modifier.height(10.dp))
                                 Button(enabled = !busy, onClick = { scope.launch { busy = true; output = apiCall(baseUrl, "/api/assessments/$assessmentId", "GET", apiKey, null); busy = false } }) { Text("Retrieve assessment") }
                                 Spacer(Modifier.height(16.dp))
-                                Surface(color = Panel, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                                Surface(color = Panel, shape = RoundedCornerShape(6.dp), modifier = Modifier.fillMaxWidth()) {
                                     Text(output, modifier = Modifier.padding(16.dp), color = Silver)
                                 }
                             }
@@ -143,7 +143,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                         Spacer(Modifier.height(18.dp))
-                        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Silver, trackColor = Raised)
+                        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Color(0xFFA980FF), trackColor = Raised)
                         Text("NOVA OUTPUT", color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))
                         Surface(color = Panel, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                             Text(output, modifier = Modifier.padding(14.dp), color = Silver)
