@@ -120,7 +120,7 @@ class _NovaShellState extends State<NovaShell> {
     await prefs.setString('nova.api_url', normalized);
     setState(() {
       _baseUrl = normalized;
-      _apiKey = key.trim();
+      _apiKey = key.trim().isEmpty ? _apiKey : key.trim();
     });
     await _checkHealth();
   }
@@ -242,7 +242,7 @@ class _NovaShellState extends State<NovaShell> {
               selectedIndex: _page,
               onDestinationSelected: _navigate,
               backgroundColor: _panel,
-              indicatorColor: _silver.withValues(alpha: .12),
+              indicatorColor: _silver.withOpacity(.12),
               destinations: const [
                 NavigationDestination(
                   icon: Icon(Icons.grid_view_rounded),
@@ -413,7 +413,7 @@ class _Sidebar extends StatelessWidget {
                     width: 38,
                     height: 38,
                     decoration: BoxDecoration(
-                      border: Border.all(color: _silver.withValues(alpha: .5)),
+                      border: Border.all(color: _silver.withOpacity(.5)),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: const Icon(Icons.bubble_chart_rounded,
@@ -494,7 +494,7 @@ class _NavItem extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
         child: Material(
-          color: selected ? _silver.withValues(alpha: .09) : Colors.transparent,
+          color: selected ? _silver.withOpacity(.09) : Colors.transparent,
           borderRadius: BorderRadius.circular(9),
           child: InkWell(
             onTap: onTap,
@@ -535,19 +535,22 @@ class _TopBar extends StatelessWidget {
   final VoidCallback onNew;
 
   @override
-  Widget build(BuildContext context) => Container(
-        height: 68,
-        padding: const EdgeInsets.symmetric(horizontal: 26),
-        decoration: const BoxDecoration(
-          color: _bg,
-          border: Border(bottom: BorderSide(color: _line)),
-        ),
-        child: Row(
-          children: [
-            Text(title, style: const TextStyle(
-              fontSize: 15, fontWeight: FontWeight.w600, color: _silver,
-            )),
-            const Spacer(),
+  Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 560;
+    return Container(
+      height: 68,
+      padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 26),
+      decoration: const BoxDecoration(
+        color: _bg,
+        border: Border(bottom: BorderSide(color: _line)),
+      ),
+      child: Row(
+        children: [
+          Text(title, style: const TextStyle(
+            fontSize: 15, fontWeight: FontWeight.w600, color: _silver,
+          )),
+          const Spacer(),
+          if (!compact) ...[
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               decoration: BoxDecoration(
@@ -573,19 +576,22 @@ class _TopBar extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 14),
-            FilledButton.icon(
-              onPressed: onNew,
-              style: FilledButton.styleFrom(
-                backgroundColor: _silver,
-                foregroundColor: _bg,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              ),
-              icon: const Icon(Icons.add, size: 17),
-              label: const Text('New assessment'),
-            ),
           ],
-        ),
-      );
+          FilledButton.icon(
+            onPressed: onNew,
+            style: FilledButton.styleFrom(
+              backgroundColor: _silver,
+              foregroundColor: _bg,
+              padding: EdgeInsets.symmetric(
+                horizontal: compact ? 10 : 14, vertical: 12),
+            ),
+            icon: const Icon(Icons.add, size: 17),
+            label: Text(compact ? 'New' : 'New assessment'),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _OverviewPage extends StatelessWidget {
@@ -673,7 +679,7 @@ class _OverviewPage extends StatelessWidget {
                 Container(
                   width: 46, height: 46,
                   decoration: BoxDecoration(
-                    color: _silver.withValues(alpha: .08),
+                    color: _silver.withOpacity(.08),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(Icons.radar_rounded, color: _silver),
@@ -924,7 +930,7 @@ class _FindingsPageState extends State<_FindingsPage> {
               style: const TextStyle(fontSize: 9, letterSpacing: .6)),
             selected: _filter == value,
             onSelected: (_) => setState(() => _filter = value),
-            selectedColor: _silver.withValues(alpha: .16),
+            selectedColor: _silver.withOpacity(.16),
             backgroundColor: _panel,
             side: const BorderSide(color: _line),
           )).toList()),
@@ -1098,7 +1104,7 @@ class _EndpointRow extends StatelessWidget {
     child: Row(children: [
       Container(width: 46, padding: const EdgeInsets.symmetric(vertical: 5),
         decoration: BoxDecoration(
-          color: _silver.withValues(alpha: .08),
+          color: _silver.withOpacity(.08),
           borderRadius: BorderRadius.circular(5)),
         child: Text(method, textAlign: TextAlign.center,
           style: const TextStyle(color: _silver, fontSize: 9,
@@ -1132,7 +1138,7 @@ class _AssessmentTile extends StatelessWidget {
       leading: Container(
         width: 36, height: 36,
         decoration: BoxDecoration(
-          color: _silver.withValues(alpha: .07),
+          color: _silver.withOpacity(.07),
           borderRadius: BorderRadius.circular(9)),
         child: const Icon(Icons.language_rounded, color: _silver, size: 18),
       ),
@@ -1317,9 +1323,9 @@ class _StatusPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: .09),
+        color: color.withOpacity(.09),
         borderRadius: BorderRadius.circular(5),
-        border: Border.all(color: color.withValues(alpha: .25)),
+        border: Border.all(color: color.withOpacity(.25)),
       ),
       child: Text(value.toUpperCase(),
         style: TextStyle(color: color, fontSize: 8,
@@ -1335,7 +1341,7 @@ class _SeverityPill extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
     decoration: BoxDecoration(
-      color: _severityColor(value).withValues(alpha: .1),
+      color: _severityColor(value).withOpacity(.1),
       borderRadius: BorderRadius.circular(5),
     ),
     child: Text(value.toUpperCase(), style: TextStyle(
