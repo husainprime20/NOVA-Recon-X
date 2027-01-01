@@ -42,8 +42,11 @@ struct HttpResult { DWORD status{}; std::string body; std::string error; };
 static std::wstring widen(const std::string& s) {
     if (s.empty()) return {};
     int n = MultiByteToWideChar(CP_UTF8, 0, s.c_str(), -1, nullptr, 0);
-    std::wstring out(n > 0 ? n - 1 : 0, L'\0');
-    if (n > 1) MultiByteToWideChar(CP_UTF8, 0, s.c_str(), -1, out.data(), n);
+    std::wstring out(n > 0 ? n : 0, L'\\0');
+    if (n > 0) {
+        MultiByteToWideChar(CP_UTF8, 0, s.c_str(), -1, out.data(), n);
+        out.resize(n - 1);
+    }
     return out;
 }
 
