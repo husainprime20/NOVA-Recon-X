@@ -291,7 +291,7 @@ private fun HeroCard(onAssess: () -> Unit) {
         Column(Modifier.align(Alignment.CenterStart).padding(18.dp)) {
             Text("SECURITY INTELLIGENCE PLATFORM", color = Purple, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
             Spacer(Modifier.height(8.dp))
-            Text("NOVA", color = Silver, fontSize = 34.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp, lineHeight = 36.sp)
+            Text("NOVA", color = Silver.copy(alpha = .92f), style = androidx.compose.ui.text.TextStyle(fontSize = 38.sp, fontWeight = FontWeight.Black, letterSpacing = 2.4.sp, drawStyle = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.15f)), lineHeight = 40.sp)
             Text("RECON X", color = Purple, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
             Spacer(Modifier.height(8.dp))
             Text("Evidence-first. Authorization-led.", color = Muted, fontSize = 11.sp)
