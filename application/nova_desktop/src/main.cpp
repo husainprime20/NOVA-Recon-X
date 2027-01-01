@@ -62,7 +62,7 @@ static HttpResult request(const std::wstring& method, const std::wstring& path, 
     if (!session) { out.error = "WinHTTP initialization failed"; return out; }
     HINTERNET connect = WinHttpConnect(session, host, parts.nPort, 0);
     HINTERNET req = connect ? WinHttpOpenRequest(connect, method.c_str(), urlPath, nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, parts.nScheme == INTERNET_SCHEME_HTTPS ? WINHTTP_FLAG_SECURE : 0) : nullptr;
-    std::wstring headers = L"Accept: application/json\r\n";
+    std::wstring headers = L"Accept: application/json\r\nContent-Type: application/json\r\n";
     if (apiKey[0]) headers += L"X-NOVA-API-Key: " + widen(apiKey) + L"\r\n";
     BOOL sent = req && WinHttpSendRequest(req, headers.c_str(), (DWORD)-1L, body.empty() ? WINHTTP_NO_REQUEST_DATA : (LPVOID)body.data(), (DWORD)body.size(), (DWORD)body.size(), 0);
     if (sent && WinHttpReceiveResponse(req, nullptr)) {
