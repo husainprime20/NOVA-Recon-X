@@ -177,8 +177,8 @@ static void drawIcon(ImDrawList* dl, ImVec2 c, int index, ImU32 col) {
 }
 static void cardStart(const char* id, ImVec2 size, ImVec4 color=palette::panel) {
     const ImVec2 pos = ImGui::GetCursorScreenPos();
-    const ImVec2 actual = ImVec2(size.x < 0 ? ImGui::GetContentRegionAvail().x : size.x,
-                                 size.y < 0 ? ImGui::GetContentRegionAvail().y : size.y);
+    const ImVec2 actual = ImVec2(size.x <= 0 ? ImGui::GetContentRegionAvail().x : size.x,
+                                 size.y <= 0 ? ImGui::GetContentRegionAvail().y : size.y);
     ImDrawList* parent = ImGui::GetWindowDrawList();
     parent->AddRectFilled(ImVec2(pos.x-1,pos.y+3),ImVec2(pos.x+actual.x+1,pos.y+actual.y+5),IM_COL32(0,0,0,54),12.f);
     parent->AddRectFilled(ImVec2(pos.x-1,pos.y-1),ImVec2(pos.x+actual.x+1,pos.y+actual.y+1),IM_COL32(150,111,220,12),12.f);
