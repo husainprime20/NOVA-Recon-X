@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import os
 import sqlite3
+from contextlib import contextmanager
+from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -41,7 +44,8 @@ class Repository:
             self.database_path.parent.mkdir(parents=True, exist_ok=True)
         self.initialize()
 
-    def connect(self) -> sqlite3.Connection:
+    @contextmanager
+    def connect(self) -> Iterator[sqlite3.Connection]:
         path = str(self.database_path)
         db = sqlite3.connect(path, timeout=10.0)
         db.row_factory = sqlite3.Row
@@ -50,7 +54,14 @@ class Repository:
         if path != ":memory:":
             db.execute("PRAGMA journal_mode = WAL")
             db.execute("PRAGMA synchronous = NORMAL")
-        return db
+        try:
+            yield db
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
+        finally:
+            db.close()
 
     def initialize(self) -> None:
         schema = _SCHEMA.read_text(encoding="utf-8")
@@ -208,7 +219,7 @@ class Repository:
             expected = self._audit_hash(
                 row["event_type"], row["payload"], row["timestamp"], previous_hash
             )
-            if not hashlib.compare_digest(expected, row["event_hash"]):
+            if not hmac.compare_digest(expected, row["event_hash"]):
                 return False
             previous_hash = row["event_hash"]
         return True
