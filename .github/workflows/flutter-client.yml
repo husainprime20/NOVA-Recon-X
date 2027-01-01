@@ -1,0 +1,28 @@
+name: Flutter client
+
+on:
+  push:
+    branches: [main, "feat/nova-flutter-workstation"]
+    paths:
+      - "application/nova_flutter/**"
+      - ".github/workflows/flutter-client.yml"
+  pull_request:
+    paths:
+      - "application/nova_flutter/**"
+      - ".github/workflows/flutter-client.yml"
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: application/nova_flutter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib
+      - run: flutter analyze
