@@ -5,8 +5,6 @@ import hmac
 import json
 import os
 import sqlite3
-from contextlib import contextmanager
-from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -18,6 +16,16 @@ from core.intelligence.correlation import AssetRelationship
 
 _GENESIS_HASH = "0" * 64
 _SCHEMA = Path(__file__).with_name("schema.sql")
+
+
+class _ClosingConnection(sqlite3.Connection):
+    """SQLite connection that commits/rolls back and closes on context exit."""
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        try:
+            return super().__exit__(exc_type, exc_value, traceback)
+        finally:
+            self.close()
 
 
 def _utc_now() -> str:
@@ -44,24 +52,15 @@ class Repository:
             self.database_path.parent.mkdir(parents=True, exist_ok=True)
         self.initialize()
 
-    @contextmanager
-    def connect(self) -> Iterator[sqlite3.Connection]:
+    def connect(self) -> sqlite3.Connection:
         path = str(self.database_path)
-        db = sqlite3.connect(path, timeout=10.0)
+        db = sqlite3.connect(path, timeout=10.0, factory=_ClosingConnection)
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys = ON")
         db.execute("PRAGMA busy_timeout = 10000")
         if path != ":memory:":
             db.execute("PRAGMA journal_mode = WAL")
             db.execute("PRAGMA synchronous = NORMAL")
-        try:
-            yield db
-            db.commit()
-        except Exception:
-            db.rollback()
-            raise
-        finally:
-            db.close()
 
     def initialize(self) -> None:
         schema = _SCHEMA.read_text(encoding="utf-8")
