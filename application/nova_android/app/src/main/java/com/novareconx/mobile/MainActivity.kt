@@ -246,8 +246,20 @@ class MainActivity : ComponentActivity() {
 private fun AmbientBackdrop() {
     Canvas(Modifier.fillMaxSize()) {
         drawRect(Ink)
-        drawCircle(Brush.radialGradient(listOf(Purple.copy(alpha = .14f), PurpleDeep.copy(alpha = .045f), Color.Transparent)), size.width * .72f, Offset(size.width * .94f, size.height * .08f))
-        drawCircle(Brush.radialGradient(listOf(PurpleDeep.copy(alpha = .09f), Color.Transparent)), size.width * .56f, Offset(size.width * .04f, size.height * .72f))
+        drawCircle(Brush.radialGradient(listOf(Purple.copy(alpha = .20f), PurpleDeep.copy(alpha = .075f), Color.Transparent)), size.width * .82f, Offset(size.width * .88f, size.height * .04f))
+        drawCircle(Brush.radialGradient(listOf(PurpleDeep.copy(alpha = .13f), Color.Transparent)), size.width * .62f, Offset(size.width * .02f, size.height * .78f))
+        // Soft, layered smoke ribbons inspired by the supplied Velaris reference.
+        repeat(7) { layer ->
+            val y = size.height * (.055f + layer * .012f)
+            val path = androidx.compose.ui.graphics.Path().apply {
+                moveTo(-size.width * .04f, y + 18.dp.toPx())
+                cubicTo(size.width * .22f, y - 48.dp.toPx() - layer * 3.dp.toPx(),
+                    size.width * .66f, y + 62.dp.toPx() + layer * 4.dp.toPx(),
+                    size.width * 1.04f, y - 8.dp.toPx())
+            }
+            drawPath(path, Color(0xFFB8A0E8).copy(alpha = .025f + (6-layer) * .004f),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(width = (18-layer*1.6f).dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
+        }
     }
 }
 
