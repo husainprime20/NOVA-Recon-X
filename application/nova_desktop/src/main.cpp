@@ -204,7 +204,8 @@ static void render() {
     const float railW=78.f;
     ImGui::BeginChild("navigation_rail",ImVec2(railW,0),false);
     ImDrawList* rail=ImGui::GetWindowDrawList();
-    rail->AddRectFilled(ImGui::GetWindowPos(),ImGui::GetWindowPos()+ImGui::GetWindowSize(),IM_COL32(18,17,24,245));
+    ImVec2 railPos=ImGui::GetWindowPos(); ImVec2 railSize=ImGui::GetWindowSize();
+    rail->AddRectFilled(railPos,ImVec2(railPos.x+railSize.x,railPos.y+railSize.y),IM_COL32(18,17,24,245));
     ImGui::SetCursorPos(ImVec2(17,18));
     ImGui::PushStyleColor(ImGuiCol_Button,ImVec4(palette::accent.x,palette::accent.y,palette::accent.z,.20f));
     ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding,22);
