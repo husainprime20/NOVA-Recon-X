@@ -61,6 +61,7 @@ class Repository:
         if path != ":memory:":
             db.execute("PRAGMA journal_mode = WAL")
             db.execute("PRAGMA synchronous = NORMAL")
+        return db
 
     def initialize(self) -> None:
         schema = _SCHEMA.read_text(encoding="utf-8")
