@@ -1,0 +1,56 @@
+name: Native clients
+on:
+  push:
+    branches: [main, "feat/nova-native-clients"]
+    paths:
+      - "application/nova_desktop/**"
+      - "application/nova_android/**"
+      - ".github/workflows/native-clients.yml"
+  pull_request:
+    paths:
+      - "application/nova_desktop/**"
+      - "application/nova_android/**"
+      - ".github/workflows/native-clients.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Build Windows x64 (Dear ImGui / C++)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S application/nova_desktop -B build/nova-desktop -A x64
+      - name: Build
+        run: cmake --build build/nova-desktop --config Release --parallel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-Recon-X-Windows-x64
+          path: build/nova-desktop/Release/NOVAReconX.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  android:
+    name: Build Android APK (Gradle)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Build debug APK
+        working-directory: application/nova_android
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-Recon-X-Android-debug
+          path: application/nova_android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
