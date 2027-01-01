@@ -15,14 +15,15 @@ if (-not (Get-Command flutter -ErrorAction SilentlyContinue)) {
 Push-Location $ProjectRoot
 try {
     $nativeFolders = @("windows", "android")
-    $existing = @($nativeFolders | Where-Object { Test-Path (Join-Path $ProjectRoot $_) })
-    if ($existing.Count -gt 0) {
-        Write-Host "Existing platform folder(s) detected: $($existing -join ', ')." -ForegroundColor Yellow
-        Write-Host "Skipping platform generation to avoid overwriting native configuration."
+    $missing = @($nativeFolders | Where-Object { -not (Test-Path (Join-Path $ProjectRoot $_)) })
+    if ($missing.Count -gt 0) {
+        $platforms = $missing -join ","
+        Write-Host "Generating missing platform runner(s): $platforms"
+        flutter create "--platforms=$platforms" --org com.novareconx --project-name nova_recon_x .
+        if ($LASTEXITCODE -ne 0) { throw "flutter create failed with exit code $LASTEXITCODE." }
     }
     else {
-        flutter create --platforms=windows,android --org com.novareconx --project-name nova_recon_x .
-        if ($LASTEXITCODE -ne 0) { throw "flutter create failed with exit code $LASTEXITCODE." }
+        Write-Host "Windows and Android platform folders already exist; leaving native configuration untouched."
     }
 
     flutter pub get
