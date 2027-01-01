@@ -198,8 +198,17 @@ static void render() {
     ImGui::Begin("NOVA_ROOT",nullptr,ImGuiWindowFlags_NoDecoration|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoBringToFrontOnFocus);
     ImDrawList* root=ImGui::GetWindowDrawList();
     root->AddRectFilledMultiColor(ImVec2(0,0),display,IM_COL32(13,12,18,255),IM_COL32(13,12,18,255),IM_COL32(8,8,12,255),IM_COL32(8,8,12,255));
-    root->AddCircleFilled(ImVec2(display.x*.77f,display.y*.08f),display.y*.30f,IM_COL32(106,65,170,18),64);
-    root->AddCircleFilled(ImVec2(display.x*.92f,display.y*.42f),display.y*.20f,IM_COL32(89,56,145,12),64);
+    // Velaris-inspired atmospheric backdrop: layered violet smoke ribbons and soft bloom.
+    root->AddCircleFilled(ImVec2(display.x*.78f,display.y*.10f),display.y*.42f,IM_COL32(119,78,190,22),96);
+    root->AddCircleFilled(ImVec2(display.x*.94f,display.y*.28f),display.y*.25f,IM_COL32(154,119,222,14),72);
+    root->AddCircleFilled(ImVec2(display.x*.18f,display.y*.82f),display.y*.34f,IM_COL32(92,62,148,12),72);
+    for (int layer=0; layer<7; ++layer) {
+        const float y = display.y*(.075f + layer*.018f);
+        const float sway = sinf((float)ImGui::GetTime()*.18f + layer*.7f)*display.x*.012f;
+        const ImU32 haze = IM_COL32(154,128,205, (int)(9 + (6-layer)*1.4f));
+        root->AddBezierCubic(ImVec2(-30,y+18),ImVec2(display.x*.25f+sway,y-55-layer*4),ImVec2(display.x*.67f-sway,y+70+layer*5),ImVec2(display.x+35,y-8),haze, 17.f-layer*1.5f);
+        root->AddBezierCubic(ImVec2(-20,y+25),ImVec2(display.x*.32f-sway,y-30),ImVec2(display.x*.72f+sway,y+55),ImVec2(display.x+25,y+4),IM_COL32(205,190,230,8), 5.f);
+    }
 
     const float railW=78.f;
     ImGui::BeginChild("navigation_rail",ImVec2(railW,0),false);
@@ -234,13 +243,25 @@ static void render() {
 
     ImGui::BeginChild("workspace",ImVec2(0,0),false);
     const float w=ImGui::GetWindowWidth();
-    ImGui::SetCursorPos(ImVec2(30,20));
-    ImGui::TextColored(palette::muted,"N O V A   /   RECON X");
-    ImGui::SameLine(w-180);
-    ImGui::TextColored(busy?palette::accent:palette::mint,busy?"●  WORKING":"●  WORKSTATION READY");
-    ImGui::SetCursorPos(ImVec2(30,43));
-    ImGui::TextDisabled("SECURITY INTELLIGENCE WORKSPACE");
-    ImGui::SetCursorPos(ImVec2(30,73));
+    ImGui::SetCursorPos(ImVec2(30,14));
+    ImGui::TextColored(palette::muted,"N O V A   /   SECURITY INTELLIGENCE");
+    ImGui::SameLine(w-205);
+    ImGui::TextColored(busy?palette::accent:palette::mint,busy?"●  RUNNING":"●  SYSTEM READY");
+    // Oversized outlined wordmark, matching the reference's editorial title treatment.
+    ImDrawList* brand = ImGui::GetWindowDrawList();
+    const ImVec2 brandPos = ImGui::GetCursorScreenPos();
+    const char* word = "NOVA";
+    ImFont* font = ImGui::GetFont();
+    const float brandSize = ImClamp(display.y*.105f, 58.f, 92.f);
+    const ImVec2 wordSize = font->CalcTextSizeA(brandSize, FLT_MAX, 0.f, word);
+    const ImU32 outline = IM_COL32(226,220,242,205);
+    for (int ox=-1; ox<=1; ++ox) for (int oy=-1; oy<=1; ++oy) {
+        if (ox==0 && oy==0) continue;
+        brand->AddText(font,brandSize,ImVec2(brandPos.x+30+ox*1.2f,brandPos.y+22+oy*1.2f),outline,word);
+    }
+    brand->AddText(font,brandSize,ImVec2(brandPos.x+30,brandPos.y+22),IM_COL32(28,25,37,255),word);
+    brand->AddText(font,18.f,ImVec2(brandPos.x+35+wordSize.x,brandPos.y+brandSize*.58f),IM_COL32(169,128,255,255),"RECON X");
+    ImGui::SetCursorPos(ImVec2(30,brandSize+48));
 
     if(page==0) {
         const float contentW=w-60;
