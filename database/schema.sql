@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS relationships (
     source_asset_id TEXT NOT NULL REFERENCES assets(id) ON DELETE CASCADE,
     target_asset_id TEXT NOT NULL REFERENCES assets(id) ON DELETE CASCADE,
     relationship TEXT NOT NULL,
-    evidence_id TEXT NOT NULL REFERENCES evidence(id) ON DELETE CASCADE,
+    evidence_id TEXT NOT NULL,
     confidence REAL NOT NULL CHECK (confidence >= 0 AND confidence <= 1),
     created_at TEXT NOT NULL,
     PRIMARY KEY (source_asset_id, target_asset_id, relationship, evidence_id),
