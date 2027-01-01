@@ -114,28 +114,35 @@ static void lookupAssessment() {
 
 static void style() {
     auto& s = ImGui::GetStyle();
-    s.WindowRounding = 12; s.ChildRounding = 10; s.FrameRounding = 7;
-    s.PopupRounding = 8; s.ScrollbarRounding = 8; s.GrabRounding = 7;
-    s.WindowPadding = ImVec2(20, 18); s.FramePadding = ImVec2(12, 9);
-    s.ItemSpacing = ImVec2(10, 10); s.WindowBorderSize = 0; s.FrameBorderSize = 1;
+    s.WindowRounding = 12; s.ChildRounding = 6; s.FrameRounding = 4;
+    s.PopupRounding = 6; s.ScrollbarRounding = 4; s.GrabRounding = 4;
+    s.WindowPadding = ImVec2(14, 12); s.FramePadding = ImVec2(10, 6);
+    s.ItemSpacing = ImVec2(8, 8); s.WindowBorderSize = 0; s.FrameBorderSize = 0;
+    s.ChildBorderSize = 0; s.ScrollbarSize = 3;
     auto* c = s.Colors;
-    c[ImGuiCol_WindowBg] = ImVec4(.035f,.043f,.052f,1);
-    c[ImGuiCol_ChildBg] = ImVec4(.055f,.066f,.078f,1);
-    c[ImGuiCol_PopupBg] = ImVec4(.065f,.078f,.092f,1);
-    c[ImGuiCol_Border] = ImVec4(.15f,.18f,.21f,1);
-    c[ImGuiCol_FrameBg] = ImVec4(.085f,.10f,.115f,1);
-    c[ImGuiCol_FrameBgHovered] = ImVec4(.13f,.15f,.17f,1);
-    c[ImGuiCol_FrameBgActive] = ImVec4(.17f,.19f,.21f,1);
-    c[ImGuiCol_Button] = ImVec4(.72f,.77f,.81f,.12f);
-    c[ImGuiCol_ButtonHovered] = ImVec4(.72f,.77f,.81f,.22f);
-    c[ImGuiCol_ButtonActive] = ImVec4(.72f,.77f,.81f,.30f);
-    c[ImGuiCol_Header] = ImVec4(.72f,.77f,.81f,.12f);
-    c[ImGuiCol_HeaderHovered] = ImVec4(.72f,.77f,.81f,.20f);
-    c[ImGuiCol_CheckMark] = ImVec4(.78f,.84f,.88f,1);
-    c[ImGuiCol_Text] = ImVec4(.86f,.89f,.92f,1);
-    c[ImGuiCol_TextDisabled] = ImVec4(.42f,.48f,.53f,1);
-    c[ImGuiCol_TitleBg] = c[ImGuiCol_WindowBg];
-    c[ImGuiCol_TitleBgActive] = c[ImGuiCol_WindowBg];
+    const ImVec4 bg(0.078f,0.078f,0.090f,1.0f);
+    const ImVec4 panel(0.094f,0.094f,0.110f,1.0f);
+    const ImVec4 control(0.129f,0.129f,0.153f,1.0f);
+    const ImVec4 accent(0.663f,0.502f,1.0f,1.0f);
+    c[ImGuiCol_WindowBg] = bg;
+    c[ImGuiCol_ChildBg] = panel;
+    c[ImGuiCol_PopupBg] = ImVec4(.11f,.11f,.13f,1);
+    c[ImGuiCol_Border] = ImVec4(.14f,.14f,.17f,.65f);
+    c[ImGuiCol_FrameBg] = control;
+    c[ImGuiCol_FrameBgHovered] = ImVec4(.17f,.17f,.20f,1);
+    c[ImGuiCol_FrameBgActive] = ImVec4(.20f,.18f,.25f,1);
+    c[ImGuiCol_Button] = ImVec4(accent.x,accent.y,accent.z,.13f);
+    c[ImGuiCol_ButtonHovered] = ImVec4(accent.x,accent.y,accent.z,.23f);
+    c[ImGuiCol_ButtonActive] = ImVec4(accent.x,accent.y,accent.z,.32f);
+    c[ImGuiCol_Header] = ImVec4(accent.x,accent.y,accent.z,.13f);
+    c[ImGuiCol_HeaderHovered] = ImVec4(accent.x,accent.y,accent.z,.20f);
+    c[ImGuiCol_CheckMark] = accent;
+    c[ImGuiCol_SliderGrab] = accent;
+    c[ImGuiCol_SliderGrabActive] = ImVec4(.78f,.68f,1,1);
+    c[ImGuiCol_Text] = ImVec4(.92f,.92f,.94f,1);
+    c[ImGuiCol_TextDisabled] = ImVec4(.39f,.39f,.46f,1);
+    c[ImGuiCol_TitleBg] = bg;
+    c[ImGuiCol_TitleBgActive] = bg;
 }
 static bool createDevice(HWND hwnd) {
     DXGI_SWAP_CHAIN_DESC sd{}; sd.BufferCount=2; sd.BufferDesc.Format=DXGI_FORMAT_R8G8B8A8_UNORM;
@@ -148,43 +155,109 @@ static void createTarget() { ID3D11Texture2D* b{}; g_swap->GetBuffer(0,IID_PPV_A
 static void cleanup() { if(g_target)g_target->Release(); if(g_swap)g_swap->Release(); if(g_context)g_context->Release(); if(g_device)g_device->Release(); }
 
 static void render() {
-    ImGui::SetNextWindowPos(ImVec2(0,0)); ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
-    ImGui::Begin("NOVA_ROOT",nullptr,ImGuiWindowFlags_NoDecoration|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoSavedSettings);
-    ImGui::BeginChild("rail",ImVec2(205,0),true);
-    ImGui::Spacing(); ImGui::Text("N O V A"); ImGui::TextDisabled("RECON X  /  WORKSTATION");
-    ImGui::Spacing(); ImGui::Separator(); ImGui::Spacing();
-    const char* nav[]={"Overview","New assessment","Assessment lookup","Connection"};
-    for(int i=0;i<4;i++) { if(ImGui::Selectable(nav[i],page==i,0,ImVec2(0,42))) page=i; }
-    ImGui::SetCursorPosY(ImGui::GetWindowHeight()-55); ImGui::TextDisabled("NOVA RECON X  •  2.0");
-    ImGui::EndChild(); ImGui::SameLine();
-    ImGui::BeginChild("content",ImVec2(0,0),false);
-    ImGui::TextDisabled("SECURITY INTELLIGENCE  /  LOCAL WORKSPACE");
-    ImGui::SameLine(ImGui::GetWindowWidth()-145); ImGui::TextColored(ImVec4(.48f,.82f,.68f,1),"%s",busy?"● WORKING":"● READY");
-    ImGui::Dummy(ImVec2(0,8));
-    if(page==0) {
-        ImGui::Text("Overview"); ImGui::TextDisabled("Assessment control and intelligence at a glance."); ImGui::Spacing();
-        ImGui::BeginChild("health",ImVec2(0,100),true); ImGui::TextDisabled("BACKEND STATUS"); ImGui::Spacing();
-        ImGui::Text("%s",statusText); ImGui::SameLine(); if(ImGui::Button("Check connection")) std::thread(checkHealth).detach(); ImGui::EndChild();
-        ImGui::Spacing(); ImGui::BeginChild("start",ImVec2(0,130),true); ImGui::Text("Start an authorized assessment");
-        ImGui::TextDisabled("Run the existing NOVA Recon X engine through its authenticated API.");
-        if(ImGui::Button("Create assessment",ImVec2(180,38))) page=1; ImGui::EndChild();
-    } else if(page==1) {
-        ImGui::Text("New assessment"); ImGui::TextDisabled("Only assess systems you own or have explicit permission to test."); ImGui::Spacing();
-        ImGui::InputText("Target",targetInput,sizeof(targetInput)); ImGui::InputText("Authorization reference",referenceInput,sizeof(referenceInput));
-        ImGui::Spacing(); if(ImGui::Button("Launch assessment",ImVec2(190,40))) std::thread(launchAssessment).detach();
-    } else if(page==2) {
-        ImGui::Text("Assessment lookup"); ImGui::InputText("Assessment ID",lookupId,sizeof(lookupId));
-        if(ImGui::Button("Retrieve result",ImVec2(160,38))) std::thread(lookupAssessment).detach();
-    } else {
-        ImGui::Text("Connection"); ImGui::TextDisabled("Configure the authenticated NOVA API endpoint.");
-        static char url[512]="http://127.0.0.1:8000";
-        ImGui::InputText("API base URL",url,sizeof(url)); ImGui::InputText("API key",apiKey,sizeof(apiKey),ImGuiInputTextFlags_Password);
-        if(ImGui::Button("Save endpoint")) { apiUrl=url; setResult("Endpoint saved for this session. API key is memory-only."); }
-        ImGui::SameLine(); if(ImGui::Button("Test API")) std::thread(checkHealth).detach();
+    const ImVec2 display = ImGui::GetIO().DisplaySize;
+    ImGui::SetNextWindowPos(ImVec2(0,0));
+    ImGui::SetNextWindowSize(display);
+    ImGui::Begin("NOVA_ROOT",nullptr,ImGuiWindowFlags_NoDecoration|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoBringToFrontOnFocus);
+    const ImVec4 accent(0.663f,0.502f,1.0f,1.0f);
+
+    // Velaris-inspired compact icon rail.
+    ImGui::BeginChild("rail",ImVec2(76,0),false);
+    ImGui::SetCursorPos(ImVec2(17,18));
+    ImGui::PushStyleColor(ImGuiCol_Button,ImVec4(accent.x,accent.y,accent.z,.18f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered,ImVec4(accent.x,accent.y,accent.z,.28f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive,ImVec4(accent.x,accent.y,accent.z,.36f));
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding,22);
+    ImGui::Button("N",ImVec2(42,42));
+    ImGui::PopStyleVar(); ImGui::PopStyleColor(3);
+    ImGui::SetCursorPosY(82);
+    const char* glyphs[]={"O","A","R","C"};
+    const char* tips[]={"Overview","New assessment","Assessment lookup","Connection"};
+    for(int i=0;i<4;i++) {
+        ImGui::SetCursorPosX(16);
+        ImGui::PushID(i);
+        if(ImGui::Selectable(glyphs[i],page==i,0,ImVec2(44,44))) page=i;
+        if(ImGui::IsItemHovered()) ImGui::SetTooltip("%s",tips[i]);
+        ImGui::PopID();
+        ImGui::Spacing();
     }
-    ImGui::Spacing(); ImGui::Separator(); ImGui::Text("OUTPUT"); ImGui::BeginChild("output",ImVec2(0,ImGui::GetContentRegionAvail().y),true);
-    { std::scoped_lock lock(stateMutex); ImGui::TextWrapped("%s",resultText[0]?resultText:"No response yet. API responses will appear here."); }
-    ImGui::EndChild(); ImGui::EndChild(); ImGui::End();
+    ImGui::SetCursorPos(ImVec2(18,display.y-46));
+    ImGui::TextDisabled("2.0");
+    ImGui::EndChild();
+    ImGui::SameLine(0,0);
+
+    ImGui::BeginChild("main_area",ImVec2(0,0),false);
+    ImGui::SetCursorPos(ImVec2(22,18));
+    ImGui::TextDisabled("N O V A   /   RECON X");
+    ImGui::SameLine(ImGui::GetWindowWidth()-142);
+    ImGui::TextColored(ImVec4(.35f,.78f,.48f,1),"%s",busy?"● RUNNING":"● READY");
+    ImGui::SetCursorPosX(22);
+    ImGui::TextDisabled("SECURITY INTELLIGENCE WORKSPACE");
+    ImGui::SetCursorPosX(22);
+    ImGui::Dummy(ImVec2(0,6));
+
+    const float availW = ImGui::GetContentRegionAvail().x-44;
+    auto heading = [](const char* title,const char* sub) {
+        ImGui::Text("%s",title);
+        if(sub && sub[0]) ImGui::TextDisabled("%s",sub);
+        ImGui::Spacing();
+    };
+    auto beginCard = [](const char* id,float height) {
+        ImGui::BeginChild(id,ImVec2(0,height),true,ImGuiWindowFlags_NoScrollbar);
+    };
+
+    if(page==0) {
+        ImGui::SetCursorPosX(22);
+        heading("Overview","Assessment control and intelligence at a glance.");
+        ImGui::SetCursorPosX(22);
+        ImGui::BeginChild("overview_grid",ImVec2(availW,118),false);
+        ImGui::BeginChild("status_card",ImVec2(ImGui::GetContentRegionAvail().x*.49f,112),true);
+        ImGui::TextDisabled("BACKEND STATUS"); ImGui::Spacing();
+        ImGui::Text("%s",statusText);
+        if(ImGui::Button("Test API",ImVec2(100,27))) std::thread(checkHealth).detach();
+        ImGui::EndChild(); ImGui::SameLine();
+        ImGui::BeginChild("assessment_card",ImVec2(0,112),true);
+        ImGui::TextDisabled("ASSESSMENT"); ImGui::Spacing();
+        ImGui::TextWrapped("Start a scoped assessment against an approved target.");
+        if(ImGui::Button("New assessment",ImVec2(145,27))) page=1;
+        ImGui::EndChild(); ImGui::EndChild();
+        ImGui::SetCursorPosX(22);
+        ImGui::TextDisabled("LATEST RESPONSE");
+        ImGui::SetCursorPosX(22);
+        ImGui::BeginChild("output",ImVec2(availW,ImGui::GetContentRegionAvail().y-16),true);
+        { std::scoped_lock lock(stateMutex); ImGui::TextWrapped("%s",resultText[0]?resultText:"No response yet. API responses will appear here."); }
+        ImGui::EndChild();
+    } else if(page==1) {
+        ImGui::SetCursorPosX(22); heading("New assessment","Only assess systems you own or have explicit permission to test.");
+        ImGui::SetCursorPosX(22); beginCard("assessment_form",ImGui::GetContentRegionAvail().y-18);
+        ImGui::TextDisabled("TARGET"); ImGui::SetNextItemWidth(-1); ImGui::InputText("##target",targetInput,sizeof(targetInput));
+        ImGui::Spacing(); ImGui::TextDisabled("AUTHORIZATION REFERENCE"); ImGui::SetNextItemWidth(-1); ImGui::InputText("##reference",referenceInput,sizeof(referenceInput));
+        ImGui::Spacing(); ImGui::TextDisabled("A reference to owner approval or an authorization ticket is required.");
+        if(ImGui::Button("Launch assessment",ImVec2(170,34))) std::thread(launchAssessment).detach();
+        ImGui::EndChild();
+    } else if(page==2) {
+        ImGui::SetCursorPosX(22); heading("Assessment lookup","Retrieve a previously created assessment by its ID.");
+        ImGui::SetCursorPosX(22); beginCard("lookup_card",160);
+        ImGui::TextDisabled("ASSESSMENT ID"); ImGui::SetNextItemWidth(-1); ImGui::InputText("##lookup",lookupId,sizeof(lookupId));
+        if(ImGui::Button("Retrieve result",ImVec2(150,32))) std::thread(lookupAssessment).detach();
+        ImGui::EndChild();
+        ImGui::SetCursorPosX(22); ImGui::TextDisabled("RESPONSE");
+        ImGui::SetCursorPosX(22); ImGui::BeginChild("lookup_output",ImVec2(availW,ImGui::GetContentRegionAvail().y-18),true);
+        { std::scoped_lock lock(stateMutex); ImGui::TextWrapped("%s",resultText[0]?resultText:"No assessment loaded."); }
+        ImGui::EndChild();
+    } else {
+        ImGui::SetCursorPosX(22); heading("Connection","Configure the authenticated NOVA API endpoint.");
+        ImGui::SetCursorPosX(22); beginCard("connection_card",ImGui::GetContentRegionAvail().y-18);
+        static char url[512]="http://127.0.0.1:8000";
+        ImGui::TextDisabled("API BASE URL"); ImGui::SetNextItemWidth(-1); ImGui::InputText("##url",url,sizeof(url));
+        ImGui::Spacing(); ImGui::TextDisabled("API KEY"); ImGui::SetNextItemWidth(-1); ImGui::InputText("##key",apiKey,sizeof(apiKey),ImGuiInputTextFlags_Password);
+        ImGui::TextDisabled("The API key remains in memory and is not written to disk.");
+        if(ImGui::Button("Save endpoint",ImVec2(140,32))) { apiUrl=url; setResult("Endpoint saved for this session. API key is memory-only."); }
+        ImGui::SameLine(); if(ImGui::Button("Test connection",ImVec2(140,32))) std::thread(checkHealth).detach();
+        ImGui::EndChild();
+    }
+    ImGui::EndChild();
+    ImGui::End();
 }
 
 LRESULT WINAPI WndProc(HWND h,UINT m,WPARAM w,LPARAM l) {
