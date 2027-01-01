@@ -11,6 +11,8 @@
 #include <thread>
 #include <mutex>
 #include <atomic>
+#include <cmath>
+#include <cstring>
 #include <nlohmann/json.hpp>
 #include "imgui.h"
 #include "backends/imgui_impl_win32.h"
@@ -266,11 +268,11 @@ static void render() {
         cardStart("backend_status",ImVec2(statW,94));
         sectionLabel("BACKEND CONNECTION"); ImGui::Spacing();
         ImGui::TextColored(std::string(statusText)=="ONLINE"?palette::mint:palette::text,"●  %s",statusText);
-        ImGui::EndChild(); ImGui::SameLine(); cardEnd();
+        cardEnd(); ImGui::SameLine();
         cardStart("assessment_status",ImVec2(statW,94));
         sectionLabel("ASSESSMENT ENGINE"); ImGui::Spacing();
         ImGui::TextColored(palette::text,"READY"); ImGui::TextDisabled("Scoped execution");
-        ImGui::EndChild(); ImGui::SameLine(); cardEnd();
+        cardEnd(); ImGui::SameLine();
         cardStart("security_status",ImVec2(0,94));
         sectionLabel("SECURITY MODEL"); ImGui::Spacing();
         ImGui::TextColored(palette::text,"Authorization required"); ImGui::TextDisabled("API key stays in memory");
