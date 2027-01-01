@@ -289,7 +289,7 @@ static void render() {
         if(ImGui::Button("Open assessment workspace",ImVec2(-1,34))) page=1;
         ImGui::Dummy(ImVec2(0,8));
         if(ImGui::Button("Test API connection",ImVec2(-1,30))) { if(!busy.exchange(true)) std::thread(checkHealth).detach(); }
-        ImGui::EndChild(); ImGui::SameLine(); cardEnd();
+        cardEnd(); ImGui::SameLine();
         cardStart("latest_output",ImVec2(0,ImGui::GetContentRegionAvail().y-16));
         sectionLabel("LATEST RESPONSE"); ImGui::Spacing();
         ImGui::BeginChild("response_text",ImVec2(0,ImGui::GetContentRegionAvail().y),false);
