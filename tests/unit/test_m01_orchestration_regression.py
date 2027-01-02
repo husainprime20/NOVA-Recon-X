@@ -186,8 +186,13 @@ async def test_total_failure_status(tmp_path, monkeypatch):
     async def boom_ct(target, authorized):
         raise RuntimeError("ct boom")
 
+    async def boom_probe(*args, **kwargs):
+        raise RuntimeError("probe boom")
+
     monkeypatch.setattr("core.orchestration.unified.lookup_domain", boom_domain)
     monkeypatch.setattr("core.orchestration.unified.discover_from_ct", boom_ct)
+    monkeypatch.setattr("core.orchestration.unified.inspect_tls", boom_probe)
+    monkeypatch.setattr("core.orchestration.unified.inspect_headers", boom_probe)
 
     repo = Repository(tmp_path / "tf.db")
     engine = UnifiedAssessmentEngine(
