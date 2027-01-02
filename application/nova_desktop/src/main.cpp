@@ -263,7 +263,7 @@ static void render() {
     const ImVec2 brandPos = ImGui::GetCursorScreenPos();
     const char* word = "NOVA";
     ImFont* font = ImGui::GetFont();
-    const float brandSize = ImClamp(display.y*.105f, 58.f, 92.f);
+    const float brandSize = std::clamp(display.y*.105f, 58.f, 92.f);
     const ImVec2 wordSize = font->CalcTextSizeA(brandSize, FLT_MAX, 0.f, word);
     const ImU32 outline = IM_COL32(226,220,242,205);
     for (int ox=-1; ox<=1; ++ox) for (int oy=-1; oy<=1; ++oy) {
