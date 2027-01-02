@@ -145,7 +145,8 @@ static void style() {
     c[ImGuiCol_Border] = ImVec4(.19f,.18f,.23f,.62f);
     c[ImGuiCol_FrameBg] = palette::control;
     c[ImGuiCol_FrameBgHovered] = ImVec4(.17f,.16f,.21f,1);
-    c[ImGuiCol_FrameBgActive] = ImVec4(.20f,.18f,.27f,1);\n    c[ImGuiCol_Border] = ImVec4(.30f,.26f,.38f,.55f);
+    c[ImGuiCol_FrameBgActive] = ImVec4(.20f,.18f,.27f,1);
+    c[ImGuiCol_Border] = ImVec4(.30f,.26f,.38f,.55f);
     c[ImGuiCol_Button] = ImVec4(palette::accent.x,palette::accent.y,palette::accent.z,.16f);
     c[ImGuiCol_ButtonHovered] = ImVec4(palette::accent.x,palette::accent.y,palette::accent.z,.28f);
     c[ImGuiCol_ButtonActive] = ImVec4(palette::accent.x,palette::accent.y,palette::accent.z,.40f);
